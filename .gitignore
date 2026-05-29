@@ -1,0 +1,78 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Memory/Cache
+.omega_memory/
+.omega_sessions/
+.omega_downloads/
+.omega_videos/
+.omega_logs/
+.omega_errors/
+.omega_workflows/
+.omega_templates/
+.omega_knowledge/
+.omega_extensions/
+
+# Data files
+*.json
+*.db
+*.sqlite
+*.sqlite3
+
+# Screenshots/Media
+*.png
+*.jpg
+*.jpeg
+*.mp4
+*.webm
+*.pdf
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Playwright
+playwright-report/
+test-results/
+
+# Docker
+.docker/
+
+# Node
+node_modules/
+package-lock.json

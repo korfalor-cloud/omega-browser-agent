@@ -1,0 +1,93 @@
+version: "3.9"
+
+services:
+  # ---------------------------------------------------------------------------
+  # Omega Browser Agent
+  # ---------------------------------------------------------------------------
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app
+    container_name: omega-agent
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - HEADLESS=true
+      - LOG_LEVEL=INFO
+      - REDIS_URL=redis://redis:6379/0
+      - PROMETHEUS_URL=http://monitoring:9090
+    volumes:
+      - omega_memory:/app/.omega_memory
+      - omega_downloads:/app/.omega_downloads
+      - omega_sessions:/app/.omega_sessions
+    networks:
+      - omega-net
+    depends_on:
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+          cpus: "2.0"
+        reservations:
+          memory: 1G
+    shm_size: "2gb"
+
+  # ---------------------------------------------------------------------------
+  # Redis -- caching layer for session data and rate limiting
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: omega-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - omega-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+
+  # ---------------------------------------------------------------------------
+  # Prometheus -- metrics collection
+  # ---------------------------------------------------------------------------
+  monitoring:
+    image: prom/prometheus:v2.51.0
+    container_name: omega-monitoring
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - omega-net
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=7d"
+      - "--web.enable-lifecycle"
+
+# =============================================================================
+# Volumes
+# =============================================================================
+volumes:
+  omega_memory:
+  omega_downloads:
+  omega_sessions:
+  redis_data:
+  prometheus_data:
+
+# =============================================================================
+# Networks
+# =============================================================================
+networks:
+  omega-net:
+    driver: bridge
